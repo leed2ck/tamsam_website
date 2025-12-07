@@ -660,13 +660,15 @@ export default function Home() {
             </div>
           )}
 
-          {quizStarted && problems && !problemsError && !quizResult && (
+          {quizStarted && problems && problems.length > 0 && !problemsError && !quizResult && (
             <motion.div
+              key={currentProblemIndex}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
             >
               <QuizCard
+                key={`quiz-${currentProblemIndex}`}
                 problem={problems[currentProblemIndex]}
                 questionNumber={currentProblemIndex + 1}
                 totalQuestions={problems.length}

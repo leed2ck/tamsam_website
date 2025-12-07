@@ -42,24 +42,25 @@ function loadProblemsFromCSV(filePath: string): Problem[] {
   try {
     const content = fs.readFileSync(filePath, "utf-8");
     const records = parse(content, {
-      columns: true,
+      columns: (headers: string[]) => headers.map(h => h.trim()),
       skip_empty_lines: true,
       bom: true,
+      trim: true,
     }) as CSVRow[];
 
     return records.map((row) => ({
-      subjectId: row.subjectId,
-      unitId: row.unitId,
-      kind: row.kind as "choice" | "ox",
-      q: row.q,
-      s1: row.s1 || undefined,
-      s2: row.s2 || undefined,
-      s3: row.s3 || undefined,
-      s4: row.s4 || undefined,
-      a: row.a,
-      explain: row.explain,
+      subjectId: row.subjectId?.trim() || "",
+      unitId: row.unitId?.trim() || "",
+      kind: (row.kind?.trim() || "ox") as "choice" | "ox",
+      q: row.q?.trim() || "",
+      s1: row.s1?.trim() || undefined,
+      s2: row.s2?.trim() || undefined,
+      s3: row.s3?.trim() || undefined,
+      s4: row.s4?.trim() || undefined,
+      a: row.a?.trim() || "",
+      explain: row.explain?.trim() || "",
       data: parseCSVData(row.data),
-    }));
+    })).filter(p => p.q && p.a);
   } catch (error) {
     console.error(`Error loading CSV from ${filePath}:`, error);
     return [];
