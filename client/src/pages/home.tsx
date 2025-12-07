@@ -23,7 +23,16 @@ import {
   Download,
   Mail,
   Bot,
-  Share2
+  Share2,
+  Lightbulb,
+  Scale,
+  Users,
+  GraduationCap,
+  Trophy,
+  Star,
+  TrendingUp,
+  Flame,
+  type LucideIcon
 } from "lucide-react";
 import { SiApple, SiGoogleplay, SiKakaotalk, SiFacebook, SiInstagram } from "react-icons/si";
 import type { Problem, ProblemMaterial, QuizResult } from "@shared/schema";
@@ -35,10 +44,31 @@ const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=kr.tamsam.
 
 type Subject = "윤리와사상" | "생활과윤리" | "사회문화";
 
-const subjects: { id: Subject; name: string; description: string }[] = [
-  { id: "윤리와사상", name: "윤리와 사상", description: "동서양 사상가들의 철학과 윤리관" },
-  { id: "생활과윤리", name: "생활과 윤리", description: "현대 사회의 윤리적 쟁점과 문제" },
-  { id: "사회문화", name: "사회문화", description: "사회 현상과 문화에 대한 탐구" },
+const subjects: { id: Subject; name: string; description: string; icon: LucideIcon; color: string; bgColor: string }[] = [
+  { 
+    id: "윤리와사상", 
+    name: "윤리와 사상", 
+    description: "동서양 사상가들의 철학과 윤리관",
+    icon: Lightbulb,
+    color: "text-amber-500",
+    bgColor: "bg-amber-500/10"
+  },
+  { 
+    id: "생활과윤리", 
+    name: "생활과 윤리", 
+    description: "현대 사회의 윤리적 쟁점과 문제",
+    icon: Scale,
+    color: "text-emerald-500",
+    bgColor: "bg-emerald-500/10"
+  },
+  { 
+    id: "사회문화", 
+    name: "사회문화", 
+    description: "사회 현상과 문화에 대한 탐구",
+    icon: Users,
+    color: "text-violet-500",
+    bgColor: "bg-violet-500/10"
+  },
 ];
 
 function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
@@ -275,12 +305,21 @@ function QuizCard({
 function DiagnosisPreview({ result }: { result: QuizResult }) {
   const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
   const isGoodScore = percentage >= 80;
+  const isGreatScore = percentage >= 90;
+
+  const getScoreIcon = () => {
+    if (isGreatScore) return { icon: Trophy, color: "text-yellow-500", bgColor: "bg-yellow-500/10" };
+    if (isGoodScore) return { icon: Star, color: "text-emerald-500", bgColor: "bg-emerald-500/10" };
+    return { icon: TrendingUp, color: "text-blue-500", bgColor: "bg-blue-500/10" };
+  };
+
+  const scoreStyle = getScoreIcon();
 
   return (
-    <Card className="w-full max-w-lg mx-auto p-6 shadow-lg">
+    <Card className="w-full max-w-lg mx-auto p-6 shadow-lg overflow-visible">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-          <Bot className="w-6 h-6 text-primary" />
+        <div className={`w-12 h-12 rounded-full ${scoreStyle.bgColor} flex items-center justify-center`}>
+          <scoreStyle.icon className={`w-6 h-6 ${scoreStyle.color}`} />
         </div>
         <div>
           <h3 className="font-bold text-lg">퀴즈 결과</h3>
@@ -288,18 +327,25 @@ function DiagnosisPreview({ result }: { result: QuizResult }) {
         </div>
       </div>
 
-      <div className="text-center py-8">
-        <div className="text-6xl font-bold text-primary mb-4" data-testid="text-score">
+      <div className="text-center py-8 relative">
+        {isGreatScore && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <Flame className="w-32 h-32 text-orange-400/20" />
+          </div>
+        )}
+        <div className={`text-6xl font-bold mb-4 ${isGreatScore ? "text-yellow-500" : isGoodScore ? "text-emerald-500" : "text-primary"}`} data-testid="text-score">
           {percentage}%
         </div>
         <p className="text-lg mb-2" data-testid="text-result-summary">
           <span className="font-bold">{result.totalQuestions}문제</span> 중{" "}
-          <span className="font-bold text-primary">{result.correctAnswers}문제</span> 맞았어요!
+          <span className={`font-bold ${isGreatScore ? "text-yellow-500" : isGoodScore ? "text-emerald-500" : "text-primary"}`}>{result.correctAnswers}문제</span> 맞았어요!
         </p>
         <p className="text-sm text-muted-foreground">
-          {isGoodScore 
-            ? "훌륭해요! 꾸준히 학습하면 더 좋은 결과를 얻을 수 있어요." 
-            : "아쉽지만 괜찮아요! 앱에서 약점을 분석하고 보완해보세요."
+          {isGreatScore 
+            ? "완벽해요! 정말 대단합니다!" 
+            : isGoodScore 
+              ? "훌륭해요! 꾸준히 학습하면 더 좋은 결과를 얻을 수 있어요." 
+              : "아쉽지만 괜찮아요! 앱에서 약점을 분석하고 보완해보세요."
           }
         </p>
       </div>
@@ -606,10 +652,13 @@ export default function Home() {
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
                 >
                   <Card 
-                    className="p-6 cursor-pointer hover-elevate transition-all h-full"
+                    className="p-6 cursor-pointer hover-elevate transition-all h-full group"
                     onClick={() => handleStartQuiz(subject.id)}
                     data-testid={`card-subject-${subject.id}`}
                   >
+                    <div className={`w-14 h-14 rounded-xl ${subject.bgColor} flex items-center justify-center mb-4 group-hover:scale-105 transition-transform`}>
+                      <subject.icon className={`w-7 h-7 ${subject.color}`} />
+                    </div>
                     <h3 className="font-bold text-lg mb-2">{subject.name}</h3>
                     <p className="text-sm text-muted-foreground mb-4">{subject.description}</p>
                     <Button variant="outline" className="w-full">
@@ -695,10 +744,10 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Zap, title: "마이크로러닝", desc: "5분이면 충분! 짧은 시간에 집중해서 학습할 수 있어요." },
-              { icon: Brain, title: "AI 맞춤 추천", desc: "약점을 분석해서 지금 꼭 풀어야 할 문제를 추천해요." },
-              { icon: BarChart3, title: "실시간 분석", desc: "단원별, 유형별 정확한 통계로 학습 현황을 파악해요." },
-              { icon: Smartphone, title: "편리한 UX", desc: "한 손으로 편하게, 어디서든 문제를 풀 수 있어요." },
+              { icon: Zap, title: "마이크로러닝", desc: "5분이면 충분! 짧은 시간에 집중해서 학습할 수 있어요.", color: "text-yellow-500", bgColor: "bg-yellow-500/10" },
+              { icon: Brain, title: "AI 맞춤 추천", desc: "약점을 분석해서 지금 꼭 풀어야 할 문제를 추천해요.", color: "text-pink-500", bgColor: "bg-pink-500/10" },
+              { icon: BarChart3, title: "실시간 분석", desc: "단원별, 유형별 정확한 통계로 학습 현황을 파악해요.", color: "text-cyan-500", bgColor: "bg-cyan-500/10" },
+              { icon: Smartphone, title: "편리한 UX", desc: "한 손으로 편하게, 어디서든 문제를 풀 수 있어요.", color: "text-green-500", bgColor: "bg-green-500/10" },
             ].map((item, idx) => (
               <motion.div
                 key={idx}
@@ -708,8 +757,8 @@ export default function Home() {
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
               >
                 <Card className="p-6 text-center h-full">
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                    <item.icon className="w-8 h-8 text-primary" />
+                  <div className={`w-16 h-16 rounded-full ${item.bgColor} flex items-center justify-center mx-auto mb-4`}>
+                    <item.icon className={`w-8 h-8 ${item.color}`} />
                   </div>
                   <h3 className="font-bold mb-2">{item.title}</h3>
                   <p className="text-sm text-muted-foreground">{item.desc}</p>

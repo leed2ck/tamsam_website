@@ -111,18 +111,34 @@ export class DatabaseStorage implements IStorage {
     const allProblems = this.problems.get(subject) || [];
     if (allProblems.length === 0) return [];
 
-    const problemsWithData = allProblems.filter(p => p.data);
-    const problemsWithoutData = allProblems.filter(p => !p.data);
+    const hasMeaningfulData = (p: Problem): boolean => {
+      if (!p.data) return false;
+      if (p.data.type === "text_box" && (!p.data.content || p.data.content.trim() === "")) return false;
+      if (p.data.type === "conversation" && (!p.data.lines || p.data.lines.length === 0)) return false;
+      if (p.data.type === "table" && (!p.data.rows || p.data.rows.length === 0)) return false;
+      return true;
+    };
+
+    const problemsWithData = allProblems.filter(hasMeaningfulData);
+    const problemsWithoutData = allProblems.filter(p => !hasMeaningfulData(p));
 
     const shuffledWithData = [...problemsWithData].sort(() => Math.random() - 0.5);
     const shuffledWithoutData = [...problemsWithoutData].sort(() => Math.random() - 0.5);
 
-    const selectedWithData = shuffledWithData.slice(0, Math.min(2, shuffledWithData.length));
+    const targetWithData = Math.min(2, shuffledWithData.length);
+    const selectedWithData = shuffledWithData.slice(0, targetWithData);
+    
     const remaining = count - selectedWithData.length;
     const selectedWithoutData = shuffledWithoutData.slice(0, remaining);
 
-    const selected = [...selectedWithData, ...selectedWithoutData];
-    return selected.sort(() => Math.random() - 0.5);
+    let selected = [...selectedWithData, ...selectedWithoutData];
+    
+    if (selected.length < count && shuffledWithData.length > targetWithData) {
+      const additional = shuffledWithData.slice(targetWithData, targetWithData + (count - selected.length));
+      selected = [...selected, ...additional];
+    }
+    
+    return selected.sort(() => Math.random() - 0.5).slice(0, count);
   }
 
   async createPreregistration(data: InsertPreregistration): Promise<Preregistration> {
