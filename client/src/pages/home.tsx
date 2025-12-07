@@ -546,8 +546,8 @@ export default function Home() {
               수능 사회탐구 AI 학습 앱
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight text-balance">
-              자투리 시간에 푸는<br />
-              <span className="text-primary">AI 맞춤형 사탐 문제</span>
+              자투리 시간 최적화<br />
+              <span className="text-primary">AI 탐구과목 학습서비스</span>
             </h1>
             <p className="text-lg text-muted-foreground mb-8 text-balance">
               버스 기다리는 5분, 점심시간 10분. 짧은 시간도 놓치지 마세요.<br />
@@ -596,7 +596,7 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl font-bold mb-4">사탐 공부, 이런 고민 있으시죠?</h2>
+            <h2 className="text-3xl font-bold mb-4">탐구과목 공부, 이런 고민 있으시죠?</h2>
             <p className="text-muted-foreground">많은 학생들이 겪는 문제를 탐쌤이 해결합니다</p>
           </motion.div>
 
@@ -743,7 +743,7 @@ export default function Home() {
             className="text-center mb-12"
           >
             <h2 className="text-3xl font-bold mb-4">탐쌤이 해결해드립니다</h2>
-            <p className="text-muted-foreground">효율적인 사탐 학습을 위한 4가지 핵심 기능</p>
+            <p className="text-muted-foreground">효율적인 탐구과목 학습을 위한 4가지 핵심 기능</p>
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -793,29 +793,25 @@ export default function Home() {
                 step: 1,
                 image: appFlowM1,
                 title: "과목 선택",
-                desc: "원하는 과목을 선택하고 AI 추천 문제를 확인하세요",
-                color: "bg-blue-500",
+                desc: "원하는 과목을 고르고 랜덤 또는 추천 문제를 풀어봐요",
               },
               {
                 step: 2,
                 image: appFlowOX1,
-                title: "문제 풀이",
-                desc: "OX, 객관식 문제를 직관적인 UI로 빠르게 풀어요",
-                color: "bg-emerald-500",
+                title: "스낵 퀴즈 풀이",
+                desc: "자투리시간에 딱 맞는 길이의 OX/4지선다 문제를 빠르고 편하게 풀어요",
               },
               {
                 step: 3,
                 image: appFlowM3,
-                title: "학습 리포트",
-                desc: "정답률, 등수, 복습률을 한눈에 확인해요",
-                color: "bg-violet-500",
+                title: "AI 학습 리포트",
+                desc: "나의 학습지표, 강점 약점 등을 한눈에 파악해요",
               },
               {
                 step: 4,
                 image: appFlowA2,
-                title: "AI 약점 분석",
-                desc: "AI가 분석한 약점 유형과 맞춤 문제를 추천받아요",
-                color: "bg-orange-500",
+                title: "AI 추천 문제",
+                desc: "AI가 추천한 맞춤문제를 풀며 약점을 보완해요",
               },
             ].map((item, idx) => (
               <motion.div
@@ -826,15 +822,15 @@ export default function Home() {
                 transition={{ duration: 0.5, delay: idx * 0.15 }}
                 className="flex flex-col items-center"
               >
-                <div className="relative mb-4">
-                  <div className={`absolute -top-3 -left-3 w-8 h-8 ${item.color} rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg z-10`}>
+                <div className="relative mb-4 w-full max-w-[200px]">
+                  <div className="absolute -top-3 -left-3 w-8 h-8 bg-[#277EEE] rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg z-10">
                     {item.step}
                   </div>
-                  <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
+                  <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border bg-card aspect-[9/19.5]">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="w-full h-auto max-h-[400px] object-contain"
+                      className="w-full h-full object-cover object-top"
                       data-testid={`img-flow-step-${item.step}`}
                     />
                   </div>
@@ -973,7 +969,7 @@ export default function Home() {
                   variant="outline"
                   className="border-primary-foreground/50 text-primary-foreground"
                   onClick={() => {
-                    const text = "수능 사탐 AI 학습 앱 탐쌤을 추천해요!";
+                    const text = "수능 탐구과목 AI 학습 앱 탐쌤을 추천해요!";
                     const url = window.location.origin;
                     const kakaoUrl = `https://story.kakao.com/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
                     window.open(kakaoUrl, "_blank", "width=500,height=600");
@@ -992,7 +988,7 @@ export default function Home() {
                   className="border-primary-foreground/50 text-primary-foreground"
                   onClick={() => {
                     const url = encodeURIComponent(window.location.origin);
-                    const quote = encodeURIComponent("수능 사탐 AI 학습 앱 탐쌤을 추천해요!");
+                    const quote = encodeURIComponent("수능 탐구과목 AI 학습 앱 탐쌤을 추천해요!");
                     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`, "_blank", "width=600,height=400");
                     toast({
                       title: "페이스북으로 이동합니다",
