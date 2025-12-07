@@ -37,6 +37,10 @@ import {
 import { SiApple, SiGoogleplay, SiKakaotalk, SiFacebook, SiInstagram } from "react-icons/si";
 import type { Problem, ProblemMaterial, QuizResult } from "@shared/schema";
 import logoImage from "@assets/제목을_입력해주세요_-001_(12)_1765080286479.png";
+import appFlowM1 from "@assets/KakaoTalk_20250904_135114086_01_1765085989923.png";
+import appFlowOX1 from "@assets/OX-2,_정답일_때_1765086200697.png";
+import appFlowM3 from "@assets/M-3,_오답노트_메인페이지_1765086266200.png";
+import appFlowA2 from "@assets/A-2,_AI_분석_리포트_1765086266201.png";
 import { trackConversion } from "@/lib/analytics";
 
 const APP_STORE_URL = "https://apps.apple.com/app/tamsam";
@@ -766,6 +770,125 @@ export default function Home() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="py-20 px-4">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-12"
+          >
+            <Badge variant="secondary" className="mb-4">앱 미리보기</Badge>
+            <h2 className="text-3xl font-bold mb-4">탐쌤과 함께하는 학습 플로우</h2>
+            <p className="text-muted-foreground">과목 선택부터 AI 분석까지, 4단계로 완성되는 맞춤 학습</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4">
+            {[
+              {
+                step: 1,
+                image: appFlowM1,
+                title: "과목 선택",
+                desc: "원하는 과목을 선택하고 AI 추천 문제를 확인하세요",
+                color: "bg-blue-500",
+              },
+              {
+                step: 2,
+                image: appFlowOX1,
+                title: "문제 풀이",
+                desc: "OX, 객관식 문제를 직관적인 UI로 빠르게 풀어요",
+                color: "bg-emerald-500",
+              },
+              {
+                step: 3,
+                image: appFlowM3,
+                title: "학습 리포트",
+                desc: "정답률, 등수, 복습률을 한눈에 확인해요",
+                color: "bg-violet-500",
+              },
+              {
+                step: 4,
+                image: appFlowA2,
+                title: "AI 약점 분석",
+                desc: "AI가 분석한 약점 유형과 맞춤 문제를 추천받아요",
+                color: "bg-orange-500",
+              },
+            ].map((item, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.15 }}
+                className="flex flex-col items-center"
+              >
+                <div className="relative mb-4">
+                  <div className={`absolute -top-3 -left-3 w-8 h-8 ${item.color} rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg z-10`}>
+                    {item.step}
+                  </div>
+                  <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-auto max-h-[400px] object-contain"
+                      data-testid={`img-flow-step-${item.step}`}
+                    />
+                  </div>
+                  {idx < 3 && (
+                    <div className="hidden lg:flex absolute top-1/2 -right-4 transform -translate-y-1/2 z-20">
+                      <ChevronRight className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <div className="text-center">
+                  <h3 className="font-bold text-lg mb-1">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.6 }}
+            className="text-center mt-12"
+          >
+            <p className="text-muted-foreground mb-6">
+              지금 앱을 다운로드하고 나만의 학습 여정을 시작하세요
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" asChild>
+                <a 
+                  href={APP_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  data-testid="link-appstore-flow"
+                  onClick={() => trackConversion("app_download", { store: "app_store" })}
+                >
+                  <SiApple className="w-5 h-5 mr-2" />
+                  App Store에서 다운로드
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a 
+                  href={PLAY_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  data-testid="link-playstore-flow"
+                  onClick={() => trackConversion("app_download", { store: "play_store" })}
+                >
+                  <SiGoogleplay className="w-5 h-5 mr-2" />
+                  Google Play에서 다운로드
+                </a>
+              </Button>
+            </div>
+          </motion.div>
         </div>
       </section>
 
