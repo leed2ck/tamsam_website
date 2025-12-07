@@ -12,6 +12,10 @@
 - Rich material rendering (tables, conversations, charts, text boxes)
 - Pre-registration system for mobile app waitlist
 - Korean-optimized typography and UX
+- App Store and Google Play download links (placeholder URLs)
+- Social sharing (Kakao Story, Facebook, Instagram/clipboard copy)
+- Admin dashboard for viewing pre-registrations (/admin)
+- Google Analytics 4 integration with conversion tracking
 
 ## User Preferences
 

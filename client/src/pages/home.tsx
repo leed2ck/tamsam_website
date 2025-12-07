@@ -22,10 +22,16 @@ import {
   Sparkles,
   Download,
   Mail,
-  Bot
+  Bot,
+  Share2
 } from "lucide-react";
+import { SiApple, SiGoogleplay, SiKakaotalk, SiFacebook, SiInstagram } from "react-icons/si";
 import type { Problem, ProblemMaterial, QuizResult } from "@shared/schema";
 import logoImage from "@assets/제목을_입력해주세요_-001_(12)_1765080286479.png";
+import { trackConversion } from "@/lib/analytics";
+
+const APP_STORE_URL = "https://apps.apple.com/app/tamsam";
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=kr.tamsam.app";
 
 type Subject = "윤리와사상" | "생활과윤리" | "사회문화";
 
@@ -389,6 +395,7 @@ export default function Home() {
       });
       setEmail("");
       queryClient.invalidateQueries({ queryKey: ["/api/preregister"] });
+      trackConversion("preregister");
     },
     onError: () => {
       toast({
@@ -405,6 +412,7 @@ export default function Home() {
     setCurrentProblemIndex(0);
     setAnswers([]);
     setQuizResult(null);
+    trackConversion("quiz_start", { subject });
   };
 
   const handleAnswer = (answer: string, isCorrect: boolean) => {
@@ -430,11 +438,18 @@ export default function Home() {
         percentage: (stats.correct / stats.total) * 100,
       }));
 
+      const correctAnswers = newAnswers.filter(a => a.isCorrect).length;
       setQuizResult({
         subject: selectedSubject!,
         totalQuestions: problems.length,
-        correctAnswers: newAnswers.filter(a => a.isCorrect).length,
+        correctAnswers,
         unitStats,
+      });
+      trackConversion("quiz_complete", { 
+        subject: selectedSubject!, 
+        total_questions: problems.length, 
+        correct_answers: correctAnswers,
+        score_percentage: Math.round((correctAnswers / problems.length) * 100)
       });
     }
   };
@@ -509,9 +524,27 @@ export default function Home() {
                 <ChevronRight className="w-5 h-5 ml-1" />
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#download" data-testid="link-download">
-                  <Download className="w-5 h-5 mr-2" />
-                  앱 다운로드
+                <a 
+                  href={APP_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  data-testid="link-appstore-hero"
+                  onClick={() => trackConversion("app_download", { store: "app_store" })}
+                >
+                  <SiApple className="w-5 h-5 mr-2" />
+                  App Store
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a 
+                  href={PLAY_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  data-testid="link-playstore-hero"
+                  onClick={() => trackConversion("app_download", { store: "play_store" })}
+                >
+                  <SiGoogleplay className="w-5 h-5 mr-2" />
+                  Google Play
                 </a>
               </Button>
             </div>
@@ -709,31 +742,133 @@ export default function Home() {
             transition={{ duration: 0.5 }}
           >
             <h2 className="text-3xl font-bold text-primary-foreground mb-4">
-              출시 알림을 받아보세요
+              지금 바로 다운로드하세요
             </h2>
             <p className="text-primary-foreground/80 mb-8">
-              사전 신청하시면 정식 출시 소식을 가장 먼저 알려드립니다.
+              App Store와 Google Play에서 탐쌤을 만나보세요
             </p>
             
-            <form onSubmit={handlePreregister} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-              <Input
-                type="email"
-                placeholder="이메일 주소를 입력하세요"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 bg-primary-foreground text-foreground"
-                data-testid="input-email"
-              />
-              <Button 
-                type="submit" 
-                variant="secondary"
-                disabled={preregisterMutation.isPending}
-                data-testid="button-preregister"
-              >
-                {preregisterMutation.isPending ? "처리 중..." : "신청하기"}
-                <Mail className="w-4 h-4 ml-2" />
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+              <Button size="lg" variant="secondary" asChild>
+                <a 
+                  href={APP_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  data-testid="link-appstore-download"
+                  onClick={() => trackConversion("app_download", { store: "app_store" })}
+                >
+                  <SiApple className="w-5 h-5 mr-2" />
+                  App Store
+                </a>
               </Button>
-            </form>
+              <Button size="lg" variant="secondary" asChild>
+                <a 
+                  href={PLAY_STORE_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  data-testid="link-playstore-download"
+                  onClick={() => trackConversion("app_download", { store: "play_store" })}
+                >
+                  <SiGoogleplay className="w-5 h-5 mr-2" />
+                  Google Play
+                </a>
+              </Button>
+            </div>
+
+            <div className="border-t border-primary-foreground/20 pt-8">
+              <h3 className="text-lg font-semibold text-primary-foreground mb-4">
+                출시 알림을 받아보세요
+              </h3>
+              <p className="text-primary-foreground/80 mb-6 text-sm">
+                사전 신청하시면 정식 출시 소식을 가장 먼저 알려드립니다.
+              </p>
+              
+              <form onSubmit={handlePreregister} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto mb-8">
+                <Input
+                  type="email"
+                  placeholder="이메일 주소를 입력하세요"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="flex-1 bg-primary-foreground text-foreground"
+                  data-testid="input-email"
+                />
+                <Button 
+                  type="submit" 
+                  variant="outline"
+                  className="border-primary-foreground text-primary-foreground"
+                  disabled={preregisterMutation.isPending}
+                  data-testid="button-preregister"
+                >
+                  {preregisterMutation.isPending ? "처리 중..." : "신청하기"}
+                  <Mail className="w-4 h-4 ml-2" />
+                </Button>
+              </form>
+
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <Share2 className="w-4 h-4 text-primary-foreground/80" />
+                <span className="text-sm text-primary-foreground/80">친구에게 공유하기</span>
+              </div>
+              <div className="flex justify-center gap-3">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="border-primary-foreground/50 text-primary-foreground"
+                  onClick={() => {
+                    const text = "수능 사탐 AI 학습 앱 탐쌤을 추천해요!";
+                    const url = window.location.origin;
+                    const kakaoUrl = `https://story.kakao.com/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+                    window.open(kakaoUrl, "_blank", "width=500,height=600");
+                    toast({
+                      title: "카카오스토리로 이동합니다",
+                      description: "공유 페이지가 새 창에서 열립니다.",
+                    });
+                  }}
+                  data-testid="button-share-kakao"
+                >
+                  <SiKakaotalk className="w-5 h-5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="border-primary-foreground/50 text-primary-foreground"
+                  onClick={() => {
+                    const url = encodeURIComponent(window.location.origin);
+                    const quote = encodeURIComponent("수능 사탐 AI 학습 앱 탐쌤을 추천해요!");
+                    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`, "_blank", "width=600,height=400");
+                    toast({
+                      title: "페이스북으로 이동합니다",
+                      description: "공유 페이지가 새 창에서 열립니다.",
+                    });
+                  }}
+                  data-testid="button-share-facebook"
+                >
+                  <SiFacebook className="w-5 h-5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="border-primary-foreground/50 text-primary-foreground"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(window.location.origin);
+                      toast({
+                        title: "링크가 복사되었습니다",
+                        description: "인스타그램 스토리에 붙여넣어 공유해보세요!",
+                      });
+                    } catch {
+                      toast({
+                        title: "복사 실패",
+                        description: "브라우저에서 클립보드 접근이 허용되지 않았습니다.",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                  data-testid="button-share-instagram"
+                >
+                  <SiInstagram className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
           </motion.div>
         </div>
       </section>
