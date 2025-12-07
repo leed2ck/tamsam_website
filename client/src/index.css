@@ -257,4 +257,75 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.02); }
   }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .dark .glass {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .glass-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .glow-primary {
+    box-shadow: 0 0 40px rgba(39, 126, 238, 0.3), 0 0 80px rgba(39, 126, 238, 0.15);
+  }
+
+  .glow-primary-sm {
+    box-shadow: 0 0 20px rgba(39, 126, 238, 0.2), 0 0 40px rgba(39, 126, 238, 0.1);
+  }
+
+  .gradient-hero {
+    background: linear-gradient(135deg, rgba(39, 126, 238, 0.08) 0%, rgba(139, 92, 246, 0.05) 50%, rgba(236, 72, 153, 0.03) 100%);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #277EEE 0%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .premium-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+    border: 1px solid rgba(39, 126, 238, 0.08);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+  }
+
+  .premium-card:hover {
+    box-shadow: 0 8px 40px rgba(39, 126, 238, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px);
+  }
+
+  .dark .premium-card {
+    background: linear-gradient(145deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .dark .premium-card:hover {
+    box-shadow: 0 8px 40px rgba(39, 126, 238, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .icon-glow {
+    filter: drop-shadow(0 0 8px rgba(39, 126, 238, 0.4));
+  }
 }
