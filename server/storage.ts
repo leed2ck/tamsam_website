@@ -1,5 +1,6 @@
-import { type User, type InsertUser, type Problem, type InsertPreregistration, type Preregistration } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type User, type InsertUser, type Problem, type InsertPreregistration, type Preregistration, users, preregistrations } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { db } from "./db";
 import fs from "fs";
 import path from "path";
 import { parse } from "csv-parse/sync";
@@ -11,6 +12,7 @@ export interface IStorage {
   getProblems(subject: string, count?: number): Promise<Problem[]>;
   createPreregistration(data: InsertPreregistration): Promise<Preregistration>;
   getPreregistrationByEmail(email: string): Promise<Preregistration | undefined>;
+  getAllPreregistrations(): Promise<Preregistration[]>;
 }
 
 interface CSVRow {
@@ -64,14 +66,10 @@ function loadProblemsFromCSV(filePath: string): Problem[] {
   }
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private preregistrations: Map<string, Preregistration>;
+export class DatabaseStorage implements IStorage {
   private problems: Map<string, Problem[]>;
 
   constructor() {
-    this.users = new Map();
-    this.preregistrations = new Map();
     this.problems = new Map();
     this.loadAllProblems();
   }
@@ -94,20 +92,18 @@ export class MemStorage implements IStorage {
   }
 
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
   }
 
   async getProblems(subject: string, count: number = 5): Promise<Problem[]> {
@@ -129,21 +125,18 @@ export class MemStorage implements IStorage {
   }
 
   async createPreregistration(data: InsertPreregistration): Promise<Preregistration> {
-    const id = randomUUID();
-    const preregistration: Preregistration = {
-      ...data,
-      id,
-      createdAt: new Date(),
-    };
-    this.preregistrations.set(id, preregistration);
-    return preregistration;
+    const result = await db.insert(preregistrations).values(data).returning();
+    return result[0];
   }
 
   async getPreregistrationByEmail(email: string): Promise<Preregistration | undefined> {
-    return Array.from(this.preregistrations.values()).find(
-      (p) => p.email === email,
-    );
+    const result = await db.select().from(preregistrations).where(eq(preregistrations.email, email));
+    return result[0];
+  }
+
+  async getAllPreregistrations(): Promise<Preregistration[]> {
+    return await db.select().from(preregistrations);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
