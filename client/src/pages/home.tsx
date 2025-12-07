@@ -273,8 +273,8 @@ function QuizCard({
 }
 
 function DiagnosisPreview({ result }: { result: QuizResult }) {
-  const sortedUnits = [...result.unitStats].sort((a, b) => a.percentage - b.percentage);
-  const weakUnits = sortedUnits.slice(0, 3);
+  const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
+  const isGoodScore = percentage >= 80;
 
   return (
     <Card className="w-full max-w-lg mx-auto p-6 shadow-lg">
@@ -283,79 +283,64 @@ function DiagnosisPreview({ result }: { result: QuizResult }) {
           <Bot className="w-6 h-6 text-primary" />
         </div>
         <div>
-          <h3 className="font-bold text-lg">AI 약점 진단 미리보기</h3>
-          <p className="text-sm text-muted-foreground">실제 앱에서는 더 정밀한 분석을 제공합니다</p>
+          <h3 className="font-bold text-lg">퀴즈 결과</h3>
+          <p className="text-sm text-muted-foreground">수고하셨습니다!</p>
         </div>
       </div>
 
-      <div className="mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium">정답률</span>
-          <span className="text-2xl font-bold text-primary">
-            {Math.round((result.correctAnswers / result.totalQuestions) * 100)}%
-          </span>
+      <div className="text-center py-8">
+        <div className="text-6xl font-bold text-primary mb-4" data-testid="text-score">
+          {percentage}%
         </div>
-        <div className="text-sm text-muted-foreground">
-          {result.totalQuestions}문제 중 {result.correctAnswers}문제 정답
-        </div>
+        <p className="text-lg mb-2" data-testid="text-result-summary">
+          <span className="font-bold">{result.totalQuestions}문제</span> 중{" "}
+          <span className="font-bold text-primary">{result.correctAnswers}문제</span> 맞았어요!
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {isGoodScore 
+            ? "훌륭해요! 꾸준히 학습하면 더 좋은 결과를 얻을 수 있어요." 
+            : "아쉽지만 괜찮아요! 앱에서 약점을 분석하고 보완해보세요."
+          }
+        </p>
       </div>
 
-      <div className="mb-6">
-        <h4 className="text-sm font-semibold mb-3">단원별 정답률</h4>
-        <div className="space-y-3">
-          {result.unitStats.map((unit, idx) => (
-            <div key={idx}>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="truncate flex-1 mr-2">{unit.unitId}</span>
-                <span className={
-                  unit.percentage >= 80 ? "text-success" : 
-                  unit.percentage >= 60 ? "text-warning" : 
-                  "text-destructive"
-                }>
-                  {Math.round(unit.percentage)}%
-                </span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div 
-                  className={`h-2 rounded-full transition-all ${
-                    unit.percentage >= 80 ? "bg-success" : 
-                    unit.percentage >= 60 ? "bg-warning" : 
-                    "bg-destructive"
-                  }`}
-                  style={{ width: `${unit.percentage}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {weakUnits.length > 0 && (
-        <div className="mb-6">
-          <h4 className="text-sm font-semibold mb-3">약점 TOP3</h4>
-          <div className="flex flex-wrap gap-2">
-            {weakUnits.map((unit, idx) => (
-              <Badge key={idx} variant="destructive" className="text-xs">
-                {unit.unitId.split(" ").slice(0, 2).join(" ")}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="bg-primary/5 border border-primary/20 rounded-md p-4">
+      <div className="bg-primary/5 border border-primary/20 rounded-md p-4 mb-6">
         <div className="flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium mb-1">AI 학습 추천</p>
+            <p className="text-sm font-medium mb-1">나의 약점이 궁금하다면?</p>
             <p className="text-xs text-muted-foreground">
-              {weakUnits.length > 0 
-                ? `${weakUnits[0].unitId} 단원을 집중적으로 복습하면 점수 향상에 도움이 됩니다. 탐쌤 앱에서 맞춤형 문제를 추천받아보세요!`
-                : "좋은 성적이네요! 탐쌤 앱에서 더 다양한 문제를 풀어보세요!"
-              }
+              탐쌤 앱에서 AI가 분석한 약점 키워드와 맞춤 학습 추천을 받아보세요!
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button className="flex-1" asChild>
+          <a 
+            href={APP_STORE_URL} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            data-testid="link-appstore-result"
+            onClick={() => trackConversion("app_download", { store: "app_store" })}
+          >
+            <SiApple className="w-4 h-4 mr-2" />
+            앱에서 약점 분석하기
+          </a>
+        </Button>
+        <Button variant="outline" className="flex-1" asChild>
+          <a 
+            href={PLAY_STORE_URL} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            data-testid="link-playstore-result"
+            onClick={() => trackConversion("app_download", { store: "play_store" })}
+          >
+            <SiGoogleplay className="w-4 h-4 mr-2" />
+            Google Play
+          </a>
+        </Button>
       </div>
     </Card>
   );
