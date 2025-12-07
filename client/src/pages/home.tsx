@@ -80,6 +80,7 @@ function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
 
   switch (data.type) {
     case "text_box":
+      if (!data.content || data.content.trim() === "") return null;
       return (
         <div className="bg-muted rounded-md p-4 my-4">
           {data.title && <p className="font-semibold mb-2 text-sm">{data.title}</p>}
@@ -88,6 +89,7 @@ function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
       );
 
     case "conversation":
+      if (!data.lines || data.lines.length === 0) return null;
       return (
         <div className="bg-muted rounded-md p-4 my-4 space-y-2">
           {data.lines.map((line, i) => (
@@ -100,6 +102,7 @@ function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
       );
 
     case "table":
+      if (!data.rows || data.rows.length === 0) return null;
       return (
         <div className="my-4 overflow-x-auto">
           {data.title && <p className="font-semibold mb-2 text-sm text-center">&lt; {data.title} &gt;</p>}
@@ -126,6 +129,7 @@ function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
       );
 
     case "chart":
+      if (!data.data || !data.data.values || data.data.values.length === 0) return null;
       const maxVal = Math.max(...data.data.values, 1);
       return (
         <div className="my-4">
@@ -146,6 +150,7 @@ function MaterialRenderer({ data }: { data?: ProblemMaterial }) {
       );
 
     case "image":
+      if (!data.url || data.url.trim() === "") return null;
       return (
         <div className="my-4">
           <img 
@@ -260,7 +265,7 @@ function QuizCard({
               <Button
                 key={idx}
                 variant={showResult && isSelected ? (isCorrect ? "default" : "destructive") : "outline"}
-                className={`w-full justify-start text-left h-auto py-3 px-4 ${
+                className={`w-full justify-start text-left h-auto py-3 px-4 whitespace-normal ${
                   showResult && isCorrectAnswer && !isSelected ? "ring-2 ring-primary" : ""
                 }`}
                 onClick={() => handleAnswer(answerNum)}
@@ -268,7 +273,7 @@ function QuizCard({
                 data-testid={`button-choice-${idx + 1}`}
               >
                 <span className="font-medium mr-3 shrink-0">{idx + 1}.</span>
-                <span className="text-sm">{choice}</span>
+                <span className="text-sm break-words">{choice}</span>
               </Button>
             );
           })}
